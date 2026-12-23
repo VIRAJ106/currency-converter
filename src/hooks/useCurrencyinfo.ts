@@ -1,17 +1,36 @@
-import {use, useEffect,useState} from 'react';
+import { useEffect, useState } from 'react'
+import { parseRates, type RateSnapshot } from '../rates'
 
-function useCurrencyInfo(currency) {
-    const [data, setdata] = useState(null);
-useEffect(() => {
-    fetch(`https://api.exchangerate-api.com/v4/latest/${currency}`)
-    .then(response => response.json())
-    .then(Response=> {
-        setdata(Response[currency]);
-    })
-    .catch(error => {
-        console.error('Error fetching currency data:', error);
-    });
+type RateState =
+  | { status: 'loading' }
+  | { status: 'ready'; snapshot: RateSnapshot }
+  | { status: 'error'; message: string }
 
-}, [currency]);
+// A single USD snapshot supplies cross-rates for every currency pair.
+const endpoint = 'https://open.er-api.com/v6/latest/USD'
 
+export default function useCurrencyInfo(): RateState {
+  const [state, setState] = useState<RateState>({ status: 'loading' })
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadRates() {
+      try {
+        const response = await fetch(endpoint, { signal: controller.signal })
+        if (!response.ok) throw new Error('Exchange rates are temporarily unavailable')
+        const snapshot = parseRates(await response.json())
+        if (!controller.signal.aborted) setState({ status: 'ready', snapshot })
+      } catch {
+        if (!controller.signal.aborted) {
+          setState({ status: 'error', message: 'Could not load exchange rates. Please try reloading.' })
+        }
+      }
+    }
+
+    void loadRates()
+    return () => controller.abort()
+  }, [])
+
+  return state
 }
