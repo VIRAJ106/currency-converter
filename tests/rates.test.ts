@@ -1,0 +1,30 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { parseRates, convertAmount } from '../src/rates.ts'
+
+const rates = { USD: 1, EUR: 0.8, INR: 80 }
+
+test('converts between two non-USD currencies using cross rates', () => {
+  assert.equal(convertAmount(2, 'EUR', 'INR', rates), 200)
+  assert.equal(convertAmount(100, 'INR', 'EUR', rates), 1)
+})
+test('preserves zero and same-currency amounts', () => {
+  assert.equal(convertAmount(0, 'USD', 'INR', rates), 0)
+  assert.equal(convertAmount(42, 'EUR', 'EUR', rates), 42)
+})
+test('rejects invalid amounts, missing rates and overflow', () => {
+  assert.equal(convertAmount(-1, 'USD', 'INR', rates), null)
+  assert.equal(convertAmount(NaN, 'USD', 'INR', rates), null)
+  assert.equal(convertAmount(1, 'USD', 'XYZ', rates), null)
+  assert.equal(convertAmount(Number.MAX_VALUE, 'USD', 'INR', rates), null)
+})
+test('parses valid data without accepting invalid currency entries', () => {
+  assert.deepEqual(parseRates({
+    result: 'success', base_code: 'USD', time_last_update_unix: 1000,
+    rates: { ...rates, BAD: -1, INVALID: 4, ZZZ: '8' },
+  }), { rates, updatedAt: 1000000 })
+})
+test('rejects API errors and invalid bases', () => {
+  assert.throws(() => parseRates({ result: 'error' }))
+  assert.throws(() => parseRates({ result: 'success', base_code: 'EUR', rates, time_last_update_unix: 1000 }))
+})

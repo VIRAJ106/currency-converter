@@ -1,0 +1,35 @@
+export type RateSnapshot = {
+  rates: Record<string, number>
+  updatedAt: number
+}
+
+// Accept only the documented USD-based response and usable exchange rates.
+export function parseRates(payload: unknown): RateSnapshot {
+  if (typeof payload !== 'object' || payload === null) throw new Error('Invalid rate response')
+  const response = payload as Record<string, unknown>
+  if (response.result !== 'success' || response.base_code !== 'USD' ||
+      typeof response.rates !== 'object' || response.rates === null ||
+      typeof response.time_last_update_unix !== 'number' ||
+      !Number.isFinite(response.time_last_update_unix)) {
+    throw new Error('Exchange rates are unavailable')
+  }
+  const rates: Record<string, number> = {}
+  for (const [code, value] of Object.entries(response.rates)) {
+    if (/^[A-Z]{3}$/.test(code) && typeof value === 'number' &&
+        Number.isFinite(value) && value > 0) rates[code] = value
+  }
+  if (rates.USD !== 1) throw new Error('Invalid USD exchange rate')
+  return { rates, updatedAt: response.time_last_update_unix * 1000 }
+}
+
+export function convertAmount(
+  amount: number, from: string, to: string, rates: Readonly<Record<string, number>>,
+): number | null {
+  if (!Number.isFinite(amount) || amount < 0) return null
+  const source = rates[from]
+  const target = rates[to]
+  if (!Number.isFinite(source) || source <= 0 ||
+      !Number.isFinite(target) || target <= 0) return null
+  const result = amount * (target / source)
+  return Number.isFinite(result) ? result : null
+}
