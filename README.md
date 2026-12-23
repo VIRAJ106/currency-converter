@@ -1,10 +1,10 @@
 # Currency Converter
 
-A React and TypeScript learning project for building a currency conversion interface, using Vite for development and bundling.
+A React and TypeScript currency conversion interface, built with Vite.
 
 ## Getting started
 
-Install Node.js and npm, then run from the project directory:
+Use Node.js 24 and npm. From the project directory:
 
 ```sh
 npm ci
@@ -18,8 +18,11 @@ Open the local URL printed by Vite in your browser.
 - `npm run dev` starts the development server.
 - `npm run build` runs TypeScript checks and creates a production build.
 - `npm run lint` checks the code with ESLint.
+- `npm test` runs the currency conversion and rate-response unit tests.
 - `npm run preview` serves a completed production build locally.
 
-## Project status
+## How it works
 
-The app is currently a work in progress. The currency-data hook in `src/hooks/useCurrencyinfo.ts` experiments with fetching exchange rates from a public API; the conversion interface and rate handling still need to be completed.
+The app requests one USD-based daily exchange-rate snapshot from the [open ExchangeRate-API endpoint](https://www.exchangerate-api.com/docs/free). It converts between any available currencies by dividing their USD rates, so selecting a different currency does not need another API request. No API key is required.
+
+The displayed update date comes from the provider. Rates are indicative, not live transaction quotes. The interface includes currency swapping, invalid-input handling, loading feedback and an error state.

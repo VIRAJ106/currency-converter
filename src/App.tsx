@@ -1,15 +1,66 @@
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import useCurrencyInfo from './hooks/useCurrencyinfo'
+import { convertAmount } from './rates'
 import './App.css'
 
+const fallbackCurrencies = ['USD', 'INR', 'EUR']
+
 function App() {
-  const [count, setCount] = useState(0)
+  const state = useCurrencyInfo()
+  const [amount, setAmount] = useState('1')
+  const [from, setFrom] = useState('USD')
+  const [to, setTo] = useState('INR')
+  const snapshot = state.status === 'ready' ? state.snapshot : null
+  const currencies = snapshot ? Object.keys(snapshot.rates).sort() : fallbackCurrencies
+  const numericAmount = amount.trim() === '' ? NaN : Number(amount)
+  const result = snapshot ? convertAmount(numericAmount, from, to, snapshot.rates) : null
+
+  function swap() {
+    setFrom(to)
+    setTo(from)
+  }
 
   return (
-    <>
-      
-    </>
+    <main className="converter">
+      <header>
+        <p className="eyebrow">Exchange rates</p>
+        <h1>Currency Converter</h1>
+        <p>Convert between currencies using daily reference rates.</p>
+      </header>
+      <label htmlFor="amount">Amount</label>
+      <input id="amount" type="number" min="0" step="any" value={amount}
+        onChange={(event) => setAmount(event.target.value)} />
+      <div className="currency-pair">
+        <div>
+          <label htmlFor="from">From</label>
+          <select id="from" value={from} onChange={(event) => setFrom(event.target.value)}>
+            {currencies.map(code => <option key={code} value={code}>{code}</option>)}
+          </select>
+        </div>
+        <button className="swap" type="button" onClick={swap} aria-label="Swap currencies">⇄</button>
+        <div>
+          <label htmlFor="to">To</label>
+          <select id="to" value={to} onChange={(event) => setTo(event.target.value)}>
+            {currencies.map(code => <option key={code} value={code}>{code}</option>)}
+          </select>
+        </div>
+      </div>
+      <section className="result" aria-live="polite">
+        {state.status === 'loading' && <p>Loading exchange rates…</p>}
+        {state.status === 'error' && <p role="alert">{state.message}</p>}
+        {state.status === 'ready' && (result === null
+          ? <p>Enter a valid non-negative amount and choose available currencies.</p>
+          : <>
+            <p>Converted amount</p>
+            <output>{new Intl.NumberFormat(undefined, { style: 'currency', currency: to }).format(result)}</output>
+            <p className="updated">Rates updated {new Date(state.snapshot.updatedAt).toLocaleDateString()}</p>
+          </>)}
+      </section>
+      <footer>
+        <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>
+        <p>Indicative reference rates; actual transaction rates may differ.</p>
+      </footer>
+    </main>
   )
 }
 
