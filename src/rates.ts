@@ -8,9 +8,10 @@ export function parseRates(payload: unknown): RateSnapshot {
   if (typeof payload !== 'object' || payload === null) throw new Error('Invalid rate response')
   const response = payload as Record<string, unknown>
   if (response.result !== 'success' || response.base_code !== 'USD' ||
-      typeof response.rates !== 'object' || response.rates === null ||
+      typeof response.rates !== 'object' || response.rates === null || Array.isArray(response.rates) ||
       typeof response.time_last_update_unix !== 'number' ||
-      !Number.isFinite(response.time_last_update_unix)) {
+      !Number.isSafeInteger(response.time_last_update_unix) ||
+      response.time_last_update_unix <= 0 || response.time_last_update_unix > 8_640_000_000_000) {
     throw new Error('Exchange rates are unavailable')
   }
   const rates: Record<string, number> = {}

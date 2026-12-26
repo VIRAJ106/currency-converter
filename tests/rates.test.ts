@@ -28,3 +28,11 @@ test('rejects API errors and invalid bases', () => {
   assert.throws(() => parseRates({ result: 'error' }))
   assert.throws(() => parseRates({ result: 'success', base_code: 'EUR', rates, time_last_update_unix: 1000 }))
 })
+
+test('rejects invalid provider update timestamps and array-shaped rates', () => {
+  const payload = { result: 'success', base_code: 'USD', rates }
+  for (const timestamp of [undefined, null, '1000', NaN, Infinity, -1, 0, 1.5, 8_640_000_000_001]) {
+    assert.throws(() => parseRates({ ...payload, time_last_update_unix: timestamp }))
+  }
+  assert.throws(() => parseRates({ ...payload, time_last_update_unix: 1000, rates: [] }))
+})
