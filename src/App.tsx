@@ -6,7 +6,7 @@ import './App.css'
 const fallbackCurrencies = ['USD', 'INR', 'EUR']
 
 function App() {
-  const state = useCurrencyInfo()
+  const { state, retry } = useCurrencyInfo()
   const [amount, setAmount] = useState('1')
   const [preferredFrom, setFrom] = useState('USD')
   const [preferredTo, setTo] = useState('INR')
@@ -48,7 +48,10 @@ function App() {
       </div>
       <section className="result" aria-live="polite">
         {state.status === 'loading' && <p>Loading exchange rates…</p>}
-        {state.status === 'error' && <p role="alert">{state.message}</p>}
+        {state.status === 'error' && <>
+          <p role="alert">{state.message}</p>
+          <button type="button" className="retry" onClick={retry}>Try again</button>
+        </>}
         {state.status === 'ready' && (result === null
           ? <p>Enter a valid non-negative amount and choose available currencies.</p>
           : <>

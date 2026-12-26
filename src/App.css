@@ -22,3 +22,5 @@ output { font-size: clamp(24px, 5vw, 32px); color: #79dfbb; font-weight: 700; di
 .updated { margin-top: 10px !important; color: #bed1d0; font-size: 13px; }
 footer { font-size: 12px; color: #b6cccd; margin-top: 22px; }
 footer a { color: #79dfbb; }
+
+.retry { width: auto; cursor: pointer; color: #79dfbb; font-weight: 600; margin-top: 6px; }
