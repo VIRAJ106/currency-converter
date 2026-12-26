@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseRates, convertAmount } from '../src/rates.ts'
+import { parseRates, convertAmount, resolveCurrencyPair } from '../src/rates.ts'
 
 const rates = { USD: 1, EUR: 0.8, INR: 80 }
 
@@ -35,4 +35,13 @@ test('rejects invalid provider update timestamps and array-shaped rates', () => 
     assert.throws(() => parseRates({ ...payload, time_last_update_unix: timestamp }))
   }
   assert.throws(() => parseRates({ ...payload, time_last_update_unix: 1000, rates: [] }))
+})
+
+test('keeps available preferences and provides visible fallbacks when currencies are missing', () => {
+  const currencies = ['EUR', 'USD']
+  assert.deepEqual(resolveCurrencyPair(currencies, 'USD', 'INR'), { from: 'USD', to: 'EUR' })
+  assert.deepEqual(resolveCurrencyPair(currencies, 'EUR', 'USD'), { from: 'EUR', to: 'USD' })
+  assert.deepEqual(resolveCurrencyPair(currencies, 'GBP', 'INR'), { from: 'USD', to: 'EUR' })
+  assert.deepEqual(resolveCurrencyPair(['USD'], 'GBP', 'INR'), { from: 'USD', to: 'USD' })
+  assert.deepEqual(resolveCurrencyPair(currencies, 'EUR', 'EUR'), { from: 'EUR', to: 'EUR' })
 })

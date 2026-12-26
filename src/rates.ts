@@ -34,3 +34,14 @@ export function convertAmount(
   const result = amount * (target / source)
   return Number.isFinite(result) ? result : null
 }
+
+// Keep select values and conversion inputs aligned if the provider omits a currency.
+export function resolveCurrencyPair(currencies: readonly string[], preferredFrom: string, preferredTo: string) {
+  const from = currencies.includes(preferredFrom)
+    ? preferredFrom
+    : currencies.includes('USD') ? 'USD' : currencies[0] ?? ''
+  const to = currencies.includes(preferredTo)
+    ? preferredTo
+    : currencies.find(code => code !== from) ?? from
+  return { from, to }
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import useCurrencyInfo from './hooks/useCurrencyinfo'
-import { convertAmount } from './rates'
+import { convertAmount, resolveCurrencyPair } from './rates'
 import './App.css'
 
 const fallbackCurrencies = ['USD', 'INR', 'EUR']
@@ -8,10 +8,11 @@ const fallbackCurrencies = ['USD', 'INR', 'EUR']
 function App() {
   const state = useCurrencyInfo()
   const [amount, setAmount] = useState('1')
-  const [from, setFrom] = useState('USD')
-  const [to, setTo] = useState('INR')
+  const [preferredFrom, setFrom] = useState('USD')
+  const [preferredTo, setTo] = useState('INR')
   const snapshot = state.status === 'ready' ? state.snapshot : null
   const currencies = snapshot ? Object.keys(snapshot.rates).sort() : fallbackCurrencies
+  const { from, to } = resolveCurrencyPair(currencies, preferredFrom, preferredTo)
   const numericAmount = amount.trim() === '' ? NaN : Number(amount)
   const result = snapshot ? convertAmount(numericAmount, from, to, snapshot.rates) : null
 
