@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import useCurrencyInfo from './hooks/useCurrencyinfo'
 import { convertAmount, resolveCurrencyPair } from './rates'
+import { currencyLabel } from './currencyLabels'
 import './App.css'
 
 const fallbackCurrencies = ['USD', 'INR', 'EUR']
@@ -35,14 +36,14 @@ function App() {
         <div>
           <label htmlFor="from">From</label>
           <select id="from" value={from} onChange={(event) => setFrom(event.target.value)}>
-            {currencies.map(code => <option key={code} value={code}>{code}</option>)}
+            {currencies.map(code => <option key={code} value={code}>{currencyLabel(code)}</option>)}
           </select>
         </div>
         <button className="swap" type="button" onClick={swap} aria-label="Swap currencies">⇄</button>
         <div>
           <label htmlFor="to">To</label>
           <select id="to" value={to} onChange={(event) => setTo(event.target.value)}>
-            {currencies.map(code => <option key={code} value={code}>{code}</option>)}
+            {currencies.map(code => <option key={code} value={code}>{currencyLabel(code)}</option>)}
           </select>
         </div>
       </div>
