@@ -26,3 +26,14 @@ Open the local URL printed by Vite in your browser.
 The app requests one USD-based daily exchange-rate snapshot from the [open ExchangeRate-API endpoint](https://www.exchangerate-api.com/docs/free). It converts between any available currencies by dividing their USD rates, so selecting a different currency does not need another API request. No API key is required.
 
 The displayed update date comes from the provider. Rates are indicative, not live transaction quotes. The interface includes currency swapping, invalid-input handling, loading feedback, a ten-second request timeout and an in-place retry button.
+
+## Preview a static project-site build
+
+To check the production layout that a GitHub Pages project site would use:
+
+```sh
+npm run build:pages
+npm run preview:pages
+```
+
+Open the printed preview URL at the `/currency-converter/` path. This builds the assets with the correct project path without changing the normal local development or root-site production build. It does not publish a site or require credentials.
