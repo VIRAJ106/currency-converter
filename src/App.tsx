@@ -2,6 +2,7 @@ import { useState } from 'react'
 import useCurrencyInfo from './hooks/useCurrencyinfo'
 import { convertAmount, resolveCurrencyPair } from './rates'
 import { currencyLabel } from './currencyLabels'
+import { formatConvertedAmount, formatUnitRate } from './formatRates'
 import './App.css'
 
 const fallbackCurrencies = ['USD', 'INR', 'EUR']
@@ -16,6 +17,7 @@ function App() {
   const { from, to } = resolveCurrencyPair(currencies, preferredFrom, preferredTo)
   const numericAmount = amount.trim() === '' ? NaN : Number(amount)
   const result = snapshot ? convertAmount(numericAmount, from, to, snapshot.rates) : null
+  const unitRate = snapshot ? convertAmount(1, from, to, snapshot.rates) : null
 
   function swap() {
     setFrom(to)
@@ -57,7 +59,8 @@ function App() {
           ? <p>Enter a valid non-negative amount and choose available currencies.</p>
           : <>
             <p>Converted amount</p>
-            <output>{new Intl.NumberFormat(undefined, { style: 'currency', currency: to }).format(result)}</output>
+            <output>{formatConvertedAmount(result, to)}</output>
+            {unitRate !== null && unitRate > 0 && <p className="updated">1 {from} = {formatUnitRate(unitRate)} {to}</p>}
             <p className="updated">Rates updated {new Date(state.snapshot.updatedAt).toLocaleDateString()}</p>
           </>)}
       </section>
