@@ -3,9 +3,9 @@ import { type RateSnapshot } from '../rates'
 import { fetchRates } from '../fetchRates'
 
 type RateState =
-  | { status: 'loading' }
+  | { status: 'loading'; snapshot?: RateSnapshot }
   | { status: 'ready'; snapshot: RateSnapshot }
-  | { status: 'error'; message: string }
+  | { status: 'error'; message: string; snapshot?: RateSnapshot }
 
 export default function useCurrencyInfo() {
   const [state, setState] = useState<RateState>({ status: 'loading' })
@@ -23,7 +23,7 @@ export default function useCurrencyInfo() {
           const message = error instanceof DOMException && error.name === 'TimeoutError'
             ? 'The exchange-rate request timed out.'
             : 'Could not load exchange rates.'
-          setState({ status: 'error', message })
+          setState(previous => ({ status: 'error', message, snapshot: previous.snapshot }))
         }
       }
     }
@@ -33,7 +33,7 @@ export default function useCurrencyInfo() {
   }, [attempt])
 
   function retry() {
-    setState({ status: 'loading' })
+    setState(previous => ({ status: 'loading', snapshot: previous.snapshot }))
     setAttempt(previous => previous + 1)
   }
 

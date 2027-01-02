@@ -12,7 +12,7 @@ function App() {
   const [amount, setAmount] = useState('1')
   const [preferredFrom, setFrom] = useState('USD')
   const [preferredTo, setTo] = useState('INR')
-  const snapshot = state.status === 'ready' ? state.snapshot : null
+  const snapshot = state.snapshot ?? null
   const currencies = snapshot ? Object.keys(snapshot.rates).sort() : fallbackCurrencies
   const { from, to } = resolveCurrencyPair(currencies, preferredFrom, preferredTo)
   const numericAmount = amount.trim() === '' ? NaN : Number(amount)
@@ -50,19 +50,20 @@ function App() {
         </div>
       </div>
       <section className="result" aria-live="polite">
-        {state.status === 'loading' && <p>Loading exchange rates…</p>}
+        {state.status === 'loading' && <p>{snapshot ? 'Refreshing exchange rates; showing previous reference rates.' : 'Loading exchange rates.'}</p>}
         {state.status === 'error' && <>
-          <p role="alert">{state.message}</p>
+          <p role="alert">{state.message}{snapshot ? ' Showing previously loaded reference rates.' : ''}</p>
           <button type="button" className="retry" onClick={retry}>Try again</button>
         </>}
-        {state.status === 'ready' && (result === null
+        {snapshot && (result === null
           ? <p>Enter a valid non-negative amount and choose available currencies.</p>
           : <>
             <p>Converted amount</p>
             <output>{formatConvertedAmount(result, to)}</output>
             {unitRate !== null && unitRate > 0 && <p className="updated">1 {from} = {formatUnitRate(unitRate)} {to}</p>}
-            <p className="updated">Rates updated {new Date(state.snapshot.updatedAt).toLocaleDateString()}</p>
+            <p className="updated">Rates updated {new Date(snapshot.updatedAt).toLocaleString()}</p>
           </>)}
+        {state.status === 'ready' && <button type="button" className="retry" onClick={retry}>Refresh rates</button>}
       </section>
       <footer>
         <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a>
