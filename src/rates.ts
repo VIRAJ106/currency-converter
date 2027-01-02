@@ -45,3 +45,10 @@ export function resolveCurrencyPair(currencies: readonly string[], preferredFrom
     : currencies.find(code => code !== from) ?? from
   return { from, to }
 }
+
+// Distinguish missing/negative/invalid input from a valid zero.
+export function parseAmount(text: string): number | null {
+  if (text.trim() === '') return null
+  const value = Number(text)
+  return Number.isFinite(value) && value >= 0 ? value : null
+}

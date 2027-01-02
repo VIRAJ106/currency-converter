@@ -29,3 +29,7 @@ footer a { color: #79dfbb; }
   .currency-pair { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .currency-pair .swap { justify-self: center; }
 }
+
+.amount-help { color: #bed1d0; font-size: 13px; margin: 6px 0 0; }
+.amount-help.invalid { color: #ffd0b4; }
+input[aria-invalid="true"] { border-color: #ffd0b4; }

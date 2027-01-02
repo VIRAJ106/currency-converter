@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { parseRates, convertAmount, resolveCurrencyPair } from '../src/rates.ts'
+import { parseRates, convertAmount, resolveCurrencyPair, parseAmount } from '../src/rates.ts'
 
 const rates = { USD: 1, EUR: 0.8, INR: 80 }
 
@@ -44,4 +44,13 @@ test('keeps available preferences and provides visible fallbacks when currencies
   assert.deepEqual(resolveCurrencyPair(currencies, 'GBP', 'INR'), { from: 'USD', to: 'EUR' })
   assert.deepEqual(resolveCurrencyPair(['USD'], 'GBP', 'INR'), { from: 'USD', to: 'USD' })
   assert.deepEqual(resolveCurrencyPair(currencies, 'EUR', 'EUR'), { from: 'EUR', to: 'EUR' })
+})
+
+test('accepts explicit zero and decimals but rejects empty or invalid amounts', () => {
+  assert.equal(parseAmount('0'), 0)
+  assert.equal(parseAmount('0.125'), 0.125)
+  assert.equal(parseAmount('1e3'), 1000)
+  for (const invalid of ['', ' ', '-1', '1e999', 'NaN', 'not a number']) {
+    assert.equal(parseAmount(invalid), null)
+  }
 })
